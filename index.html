@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel上传与数据展示</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Excel上传与数据展示</h1>
+        
+        <div class="upload-section">
+            <h2>上传Excel文件</h2>
+            <input type="file" id="fileInput" accept=".xlsx,.xls" />
+            <button id="uploadBtn">上传并解析</button>
+        </div>
+        
+        <div class="data-section">
+            <h2>数据展示</h2>
+            <div id="dataTableContainer"></div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
