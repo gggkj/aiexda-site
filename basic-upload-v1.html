@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel上传测试 - 版本一</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f7fafc;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            color: #718096;
+        }
+        
+        .upload-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .upload-section h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 30px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 60px 40px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            background-color: #f8fafc;
+            position: relative;
+        }
+        
+        .upload-area:hover {
+            border-color: #4299e1;
+            background-color: #ebf8ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.15);
+        }
+        
+        #fileInput {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .file-label {
+            display: inline-block;
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(66, 153, 225, 0.3);
+        }
+        
+        .file-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(66, 153, 225, 0.4);
+        }
+        
+        .file-info {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 20px;
+        }
+        
+        .primary-btn {
+            background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(56, 161, 105, 0.3);
+        }
+        
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(56, 161, 105, 0.4);
+        }
+        
+        .primary-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+            margin-top: 40px;
+        }
+        
+        .result-section h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 30px;
+        }
+        
+        .data-type-section {
+            margin-bottom: 40px;
+        }
+        
+        .data-type-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 16px;
+        }
+        
+        .detection-result {
+            padding: 20px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .manual-selection h4 {
+            font-size: 16px;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .radio-option input {
+            margin: 0;
+        }
+        
+        .radio-option span {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .radio-label {
+            font-weight: 500;
+        }
+        
+        .radio-desc {
+            font-size: 14px;
+            color: #718096;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .data-table th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f8fafc;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            display: none;
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4299e1;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .message {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .success-message {
+            background-color: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+        
+        .error-message {
+            background-color: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+        }
+        
+        /* 主界面卡片样式 */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .card h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 16px;
+        }
+        
+        .card p {
+            font-size: 16px;
+            color: #718096;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        /* 主界面样式 */
+        .main-section {
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>数据处理工具</h1>
+            <p>Excel数据导入、处理和分析</p>
+        </div>
+        
+        <!-- 主界面 -->
+        <div class="main-section" id="mainSection">
+            <div class="card">
+                <!-- 数据预览区域 -->
+                <div id="dataPreviewSection" style="display: none;">
+                    <h3>数据预览</h3>
+                    <table class="data-table" id="dataTable">
+                        <!-- 数据将通过JavaScript动态添加 -->
+                    </table>
+                    
+                    <!-- 数据预览控制 -->
+                    <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-size: 14px; color: #718096;">
+                            显示 <span id="showingRange">1-10</span> 条，共 <span id="totalRecords">0</span> 条
+                        </div>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <button id="prevPage" class="primary-btn" style="padding: 6px 12px; font-size: 14px;">上一页</button>
+                            <select id="pageSelect" style="padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;">
+                                <!-- 页码选项将通过JavaScript动态添加 -->
+                            </select>
+                            <button id="nextPage" class="primary-btn" style="padding: 6px 12px; font-size: 14px;">下一页</button>
+                            <button id="viewAllData" class="primary-btn" style="padding: 6px 12px; font-size: 14px; background: #4299e1; background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);">查看全部数据</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 操作按钮 -->
+                    <div style="margin-top: 30px; display: flex; gap: 15px; justify-content: center;">
+                        <button id="exportExcel" class="primary-btn">导出为Excel</button>
+                        <button id="exportCSV" class="primary-btn">导出为CSV</button>
+                        <button id="restartDataSelection" class="primary-btn" style="background: #f7fafc; color: #4a5568; border: 2px solid #e2e8f0;">重新选择数据</button>
+                        <button id="completeProcessing" class="primary-btn">完成</button>
+                    </div>
+                </div>
+                
+                <!-- 初始引导区域 -->
+                <div id="initialSection" style="display: block; text-align: center; padding: 40px;">
+                    <h2>开始数据处理</h2>
+                    <p>上传Excel文件并完成数据选择，然后进入数据处理流程</p>
+                    <button id="startDataSelection" class="primary-btn" style="margin-top: 20px;">开始数据选择</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 数据清洗页面 -->
+        <div id="dataCleaningPage" style="display: none; margin-top: 40px;">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <h2>数据清洗</h2>
+                    <button id="backToDataImport" class="primary-btn" style="background: #f7fafc; color: #4a5568; border: 2px solid #e2e8f0;">返回数据导入</button>
+                </div>
+                <p>数据清洗功能正在开发中...</p>
+                <div style="margin-top: 40px; text-align: center;">
+                    <button id="startCleaning" class="primary-btn">开始清洗</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 数据选择窗口 -->
+        <div id="dataSelectionModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; justify-content: center; align-items: center;">
+            <div style="background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); width: 90%; max-width: 900px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;">
+                <!-- 窗口标题栏 -->
+                <div style="background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%); color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0; font-size: 18px; font-weight: 600;">数据选择</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <button id="closeDataSelection" style="width: 32px; height: 32px; border: none; border-radius: 50%; background-color: rgba(255, 255, 255, 0.2); cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; transition: all 0.3s ease;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 窗口内容 -->
+                <div style="flex: 1; overflow-y: auto; padding: 30px;">
+                    <!-- 上传区域 -->
+                    <div class="upload-section" style="margin-bottom: 40px;">
+                        <h2 style="font-size: 20px; margin-bottom: 20px;">上传Excel文件</h2>
+                        <div class="upload-area">
+                            <input type="file" id="fileInput" accept=".xlsx,.xls" />
+                            <label for="fileInput" class="file-label">选择Excel文件</label>
+                            <p class="file-info" id="fileInfo">支持 .xlsx 和 .xls 格式</p>
+                            <div id="fileInfoDetails" style="display: none;"></div>
+                            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 20px;">
+                                <button id="uploadBtn" class="primary-btn">上传并解析</button>
+                                <button id="reselectSheet" class="primary-btn" style="background: #f7fafc; color: #4a5568; border: 2px solid #e2e8f0; display: none;">重新选择工作表</button>
+                                <button id="selectFields" class="primary-btn" style="background: #f7fafc; color: #4a5568; border: 2px solid #e2e8f0; display: none;">选择字段</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 结果区域 -->
+                    <div class="result-section" id="resultSection" style="display: none;">
+                        <h2 style="font-size: 20px; margin-bottom: 20px;">解析结果</h2>
+                        <div id="resultMessage"></div>
+                        
+                        <!-- 数据类型识别 -->
+                        <div class="data-type-section">
+                            <h3 style="font-size: 16px; margin-bottom: 15px;">数据类型识别</h3>
+                            <div class="detection-result" id="detectionResult">
+                                <!-- 自动检测结果将通过JavaScript动态添加 -->
+                            </div>
+                            <div class="manual-selection">
+                                <h4 style="font-size: 14px; margin-bottom: 10px;">手动确认数据类型</h4>
+                                <div class="radio-group">
+                                    <label class="radio-option">
+                                        <input type="radio" name="dataType" value="crossSection">
+                                        <span>
+                                            <span class="radio-label">截面数据</span>
+                                            <span class="radio-desc">同一时间点的不同个体数据</span>
+                                        </span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="dataType" value="panel">
+                                        <span>
+                                            <span class="radio-label">面板数据</span>
+                                            <span class="radio-desc">同一批个体在不同时间点的数据</span>
+                                        </span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="dataType" value="pivot">
+                                        <span>
+                                            <span class="radio-label">行转列数据</span>
+                                            <span class="radio-desc">需要进行行转列转换的数据</span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- 行转列配置 -->
+                            <div style="margin-top: 30px;">
+                                <div id="pivotConfig" style="border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;">
+                                    <div id="pivotConfigHeader" style="background-color: #f8fafc; padding: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0;">
+                                        <h4 style="margin: 0; font-size: 16px; font-weight: 600; color: #4a5568;">行转列配置</h4>
+                                        <span id="pivotConfigToggle" style="font-size: 18px; color: #718096; transition: transform 0.3s ease;">▼</span>
+                                    </div>
+                                    <div id="pivotConfigContent" style="padding: 20px; background-color: white; display: none;">
+                                        <div style="display: flex; flex-direction: column; gap: 20px; margin-top: 15px;">
+                                            <div class="form-group">
+                                                <label style="display: block; font-weight: 500; margin-bottom: 8px;">标识列</label>
+                                                <select id="idColumn" style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;">
+                                                    <!-- 选项将通过JavaScript动态添加 -->
+                                                </select>
+                                                <p style="font-size: 12px; color: #718096; margin-top: 5px;">选择作为标识的列（如行业、地区等）</p>
+                                            </div>
+                                            <div class="form-group">
+                                                <label style="display: block; font-weight: 500; margin-bottom: 8px;">变量列范围</label>
+                                                <div style="display: flex; gap: 10px;">
+                                                    <select id="valueStartColumn" style="flex: 1; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;">
+                                                        <!-- 选项将通过JavaScript动态添加 -->
+                                                    </select>
+                                                    <span style="display: flex; align-items: center;">至</span>
+                                                    <select id="valueEndColumn" style="flex: 1; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;">
+                                                        <!-- 选项将通过JavaScript动态添加 -->
+                                                    </select>
+                                                </div>
+                                                <p style="font-size: 12px; color: #718096; margin-top: 5px;">选择需要转换为行的列范围（如年份列）</p>
+                                            </div>
+                                            <div class="form-group">
+                                                <label style="display: block; font-weight: 500; margin-bottom: 8px;">新变量列名称</label>
+                                                <input type="text" id="newVariableColumnName" value="year" style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;">
+                                                <p style="font-size: 12px; color: #718096; margin-top: 5px;">转换后变量列的名称（如年份）</p>
+                                            </div>
+                                            <div class="form-group">
+                                                <label style="display: block; font-weight: 500; margin-bottom: 8px;">新值列名称</label>
+                                                <input type="text" id="newValueColumnName" value="value" style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;">
+                                                <p style="font-size: 12px; color: #718096; margin-top: 5px;">转换后值列的名称（如数值）</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button id="pivotButton" class="primary-btn" style="margin-top: 15px;">执行行转列</button>
+                            </div>
+                        </div>
+                        
+                        <table class="data-table" id="modalDataTable" style="margin-top: 30px;">
+                            <!-- 数据将通过JavaScript动态添加 -->
+                        </table>
+                        
+                        <!-- 数据预览控制 -->
+                        <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+                            <div style="font-size: 14px; color: #718096;">
+                                显示 <span id="modalShowingRange">1-10</span> 条，共 <span id="modalTotalRecords">0</span> 条
+                            </div>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <button id="modalPrevPage" class="primary-btn" style="padding: 6px 12px; font-size: 14px;">上一页</button>
+                                <select id="modalPageSelect" style="padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;">
+                                    <!-- 页码选项将通过JavaScript动态添加 -->
+                                </select>
+                                <button id="modalNextPage" class="primary-btn" style="padding: 6px 12px; font-size: 14px;">下一页</button>
+                                <button id="modalViewAllData" class="primary-btn" style="padding: 6px 12px; font-size: 14px; background: #4299e1; background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);">查看全部数据</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 底部按钮 -->
+                <div style="background-color: #f8fafc; padding: 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 15px;">
+                    <button id="cancelDataSelection" class="primary-btn" style="background: #f7fafc; color: #4a5568; border: 2px solid #e2e8f0;">取消</button>
+                    <button id="completeDataSelection" class="primary-btn" style="display: none;">确认</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sheet选择弹窗 -->
+        <div id="sheetModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; justify-content: center; align-items: center;">
+            <div style="background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="font-size: 20px; font-weight: 600; color: #2d3748;">选择工作表</h3>
+                    <button id="closeModal" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #718096;">&times;</button>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-weight: 500; margin-bottom: 10px; color: #4a5568;">请选择一个工作表：</label>
+                    <select id="sheetSelect" style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 16px;">
+                        <!-- 选项将通过JavaScript动态添加 -->
+                    </select>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <h4 style="font-size: 16px; font-weight: 500; margin-bottom: 10px; color: #4a5568;">数据预览</h4>
+                    <div style="border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; max-height: 300px; overflow-y: auto;">
+                        <table id="modalPreviewTable" style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                            <!-- 预览数据将通过JavaScript动态添加 -->
+                        </table>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button id="cancelSheet" class="primary-btn" style="background: #f7fafc; color: #4a5568; border: 2px solid #e2e8f0;">取消</button>
+                    <button id="confirmSheet" class="primary-btn">确认选择</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 查看全部数据弹窗 -->
+        <div id="allDataModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; justify-content: center; align-items: center;">
+            <div style="background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); max-width: 90%; width: 1000px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;">
+                <!-- 窗口标题栏 -->
+                <div style="background-color: #f8fafc; padding: 15px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #2d3748;">全部数据</h3>
+                    <button id="closeAllDataModal" style="width: 32px; height: 32px; border: none; border-radius: 50%; background-color: #f7fafc; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #718096; transition: all 0.3s ease; border: 1px solid #e2e8f0;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <!-- 弹窗内容 -->
+                <div style="flex: 1; overflow-y: auto; padding: 20px;">
+                    <div style="border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+                        <table id="allDataTable" style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                            <!-- 全部数据将通过JavaScript动态添加 -->
+                        </table>
+                    </div>
+                    <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-size: 14px; color: #718096;">
+                            显示 <span id="allDataShowingRange">1-50</span> 条，共 <span id="allDataTotalRecords">0</span> 条
+                        </div>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <button id="allDataPrevPage" class="primary-btn" style="padding: 6px 12px; font-size: 14px;">上一页</button>
+                            <select id="allDataPageSelect" style="padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;">
+                                <!-- 页码选项将通过JavaScript动态添加 -->
+                            </select>
+                            <button id="allDataNextPage" class="primary-btn" style="padding: 6px 12px; font-size: 14px;">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 选择字段弹窗 -->
+        <div id="fieldModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; justify-content: center; align-items: center;">
+            <div style="background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="font-size: 20px; font-weight: 600; color: #2d3748;">选择字段</h3>
+                    <button id="closeFieldModal" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #718096;">&times;</button>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <button id="selectAllFields" class="primary-btn" style="padding: 8px 16px; font-size: 14px;">全选</button>
+                        <button id="deselectAllFields" class="primary-btn" style="padding: 8px 16px; font-size: 14px; background: #f7fafc; color: #4a5568; border: 2px solid #e2e8f0;">反选</button>
+                        <button id="clearAllFields" class="primary-btn" style="padding: 8px 16px; font-size: 14px; background: #f7fafc; color: #4a5568; border: 2px solid #e2e8f0;">取消全选</button>
+                    </div>
+                    <div id="fieldList" style="border: 1px solid #e2e8f0; border-radius: 8px; max-height: 400px; overflow-y: auto; padding: 10px;">
+                        <!-- 字段列表将通过JavaScript动态添加 -->
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button id="cancelField" class="primary-btn" style="background: #f7fafc; color: #4a5568; border: 2px solid #e2e8f0;">取消</button>
+                    <button id="confirmField" class="primary-btn">确认选择</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 加载动画 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <p>处理中...</p>
+    </div>
+    
+    <!-- SheetJS库 -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM元素
+            const fileInput = document.getElementById('fileInput');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const fileInfo = document.getElementById('fileInfo');
+            const resultSection = document.getElementById('resultSection');
+            const resultMessage = document.getElementById('resultMessage');
+            const dataTable = document.getElementById('dataTable');
+            const modalDataTable = document.getElementById('modalDataTable');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const exportExcel = document.getElementById('exportExcel');
+            const exportCSV = document.getElementById('exportCSV');
+            
+            // 主界面元素
+            const mainSection = document.getElementById('mainSection');
+            const dataPreviewSection = document.getElementById('dataPreviewSection');
+            const initialSection = document.getElementById('initialSection');
+            const startDataSelectionBtn = document.getElementById('startDataSelection');
+            const restartDataSelectionBtn = document.getElementById('restartDataSelection');
+            const completeProcessingBtn = document.getElementById('completeProcessing');
+            
+            // 数据清洗页面元素
+            const dataCleaningPage = document.getElementById('dataCleaningPage');
+            const backToDataImportBtn = document.getElementById('backToDataImport');
+            
+            // 数据选择窗口元素
+            const dataSelectionModal = document.getElementById('dataSelectionModal');
+            const closeDataSelectionBtn = document.getElementById('closeDataSelection');
+            const cancelDataSelectionBtn = document.getElementById('cancelDataSelection');
+            const completeDataSelectionBtn = document.getElementById('completeDataSelection');
+            
+            // 数据选择窗口分页元素
+            const modalPrevPageBtn = document.getElementById('modalPrevPage');
+            const modalNextPageBtn = document.getElementById('modalNextPage');
+            const modalPageSelect = document.getElementById('modalPageSelect');
+            const modalShowingRange = document.getElementById('modalShowingRange');
+            const modalTotalRecords = document.getElementById('modalTotalRecords');
+            const modalViewAllDataBtn = document.getElementById('modalViewAllData');
+            
+            // Sheet选择弹窗元素
+            const sheetModal = document.getElementById('sheetModal');
+            const sheetSelect = document.getElementById('sheetSelect');
+            const modalPreviewTable = document.getElementById('modalPreviewTable');
+            const closeModal = document.getElementById('closeModal');
+            const cancelSheet = document.getElementById('cancelSheet');
+            const confirmSheet = document.getElementById('confirmSheet');
+            
+            // 行转列配置元素
+            const dataTypeRadios = document.querySelectorAll('input[name="dataType"]');
+            const pivotConfig = document.getElementById('pivotConfig');
+            const idColumn = document.getElementById('idColumn');
+            const valueStartColumn = document.getElementById('valueStartColumn');
+            const valueEndColumn = document.getElementById('valueEndColumn');
+            const newVariableColumnName = document.getElementById('newVariableColumnName');
+            const newValueColumnName = document.getElementById('newValueColumnName');
+            const pivotButton = document.getElementById('pivotButton');
+            
+            // 全局变量
+            let originalData = [];
+            let fullData = []; // 保存完整的原始数据
+            let prePivotData = []; // 保存行转列之前的数据
+            let isPivoted = false; // 标记是否已经行转列
+            let workbook = null;
+            let currentPage = 1;
+            const pageSize = 10;
+            let allDataCurrentPage = 1;
+            const allDataPageSize = 50;
+            let selectedFile = null;
+            let selectedFields = [];
+            let lastClickedCheckbox = null;
+            let modalCurrentPage = 1;
+            
+            // 文件选择事件
+            fileInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    selectedFile = file;
+                    fileInfo.textContent = `已选择: ${file.name}`;
+                    
+                    // 显示文件大小
+                    const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+                    fileInfo.textContent += ` (${fileSize} MB)`;
+                    
+                    // 读取文件基本信息
+                    readFileInfo(file);
+                } else {
+                    selectedFile = null;
+                    fileInfo.textContent = '支持 .xlsx 和 .xls 格式';
+                    uploadBtn.disabled = true;
+                    document.getElementById('fileInfoDetails').style.display = 'none';
+                }
+            });
+            
+            // 读取文件基本信息
+            function readFileInfo(file) {
+                showLoading();
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const tempWorkbook = XLSX.read(data, { type: 'array', cellDates: true, cellNF: false, cellText: false });
+                        
+                        // 分析文件信息
+                        const sheetNames = tempWorkbook.SheetNames;
+                        let totalRows = 0;
+                        let totalColumns = 0;
+                        
+                        sheetNames.forEach(sheetName => {
+                            const worksheet = tempWorkbook.Sheets[sheetName];
+                            const range = XLSX.utils.decode_range(worksheet['!ref'] || 'A1:A1');
+                            const rowCount = range.e.r - range.s.r + 1;
+                            const colCount = range.e.c - range.s.c + 1;
+                            totalRows += rowCount;
+                            if (colCount > totalColumns) {
+                                totalColumns = colCount;
+                            }
+                        });
+                        
+                        // 估计解析时间（简单估算：每行数据约1毫秒）
+                        const estimatedTime = Math.max(1, Math.ceil(totalRows / 1000));
+                        
+                        // 显示文件信息
+                        const fileInfoDetails = document.getElementById('fileInfoDetails');
+                        fileInfoDetails.innerHTML = `
+                            <div style="margin-top: 15px; padding: 15px; background-color: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                <h4 style="margin: 0 0 10px 0; font-size: 16px; font-weight: 600; color: #4a5568;">文件信息</h4>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px;">
+                                    <div><strong>工作表数量:</strong> ${sheetNames.length}</div>
+                                    <div><strong>总数据行数:</strong> ${totalRows}</div>
+                                    <div><strong>最大列数:</strong> ${totalColumns}</div>
+                                    <div><strong>估计解析时间:</strong> ${estimatedTime} 秒</div>
+                                </div>
+                                <div style="margin-top: 15px; font-size: 14px; color: #718096;">
+                                    <strong>提示:</strong> 如果文件较大，解析可能需要更长时间。请确认是否继续。
+                                </div>
+                            </div>
+                        `;
+                        fileInfoDetails.style.display = 'block';
+                        
+                        // 启用上传按钮
+                        uploadBtn.disabled = false;
+                        
+                        hideLoading();
+                    } catch (error) {
+                        console.error('读取文件信息时出错:', error);
+                        hideLoading();
+                        showMessage('读取文件信息时出错，请检查文件格式', 'error');
+                        uploadBtn.disabled = true;
+                    }
+                };
+                
+                reader.onerror = function() {
+                    hideLoading();
+                    showMessage('读取文件时出错', 'error');
+                    uploadBtn.disabled = true;
+                };
+                
+                reader.readAsArrayBuffer(file);
+            }
+            
+            // 开始数据选择按钮点击事件
+            startDataSelectionBtn.addEventListener('click', function() {
+                dataSelectionModal.style.display = 'flex';
+            });
+            
+            // 重新选择数据按钮点击事件
+            restartDataSelectionBtn.addEventListener('click', function() {
+                dataSelectionModal.style.display = 'flex';
+            });
+            
+            // 关闭数据选择窗口按钮点击事件
+            closeDataSelectionBtn.addEventListener('click', function() {
+                dataSelectionModal.style.display = 'none';
+            });
+            
+            // 取消数据选择按钮点击事件
+            cancelDataSelectionBtn.addEventListener('click', function() {
+                dataSelectionModal.style.display = 'none';
+            });
+            
+            // 完成数据选择按钮点击事件
+            completeDataSelectionBtn.addEventListener('click', function() {
+                dataSelectionModal.style.display = 'none';
+                
+                // 隐藏初始引导区域，显示数据预览区域
+                initialSection.style.display = 'none';
+                dataPreviewSection.style.display = 'block';
+                
+                // 显示结果
+                displayResult();
+                
+                // 更新分页控件
+                updatePaginationControls();
+            });
+            
+            // 完成按钮点击事件（跳转到数据清洗页面）
+            completeProcessingBtn.addEventListener('click', function() {
+                mainSection.style.display = 'none';
+                dataCleaningPage.style.display = 'block';
+            });
+            
+            // 返回数据导入按钮点击事件
+            backToDataImportBtn.addEventListener('click', function() {
+                dataCleaningPage.style.display = 'none';
+                mainSection.style.display = 'block';
+            });
+            
+            // 上传按钮点击事件
+            uploadBtn.addEventListener('click', function() {
+                // 检查SheetJS库是否加载
+                if (typeof XLSX === 'undefined') {
+                    showMessage('SheetJS库未加载，请刷新页面重试', 'error');
+                    return;
+                }
+                
+                if (!selectedFile) {
+                    showMessage('请先选择一个Excel文件', 'error');
+                    return;
+                }
+                
+                if (!selectedFile.name.match(/\.(xlsx|xls)$/)) {
+                    showMessage('请选择有效的Excel文件（.xlsx或.xls格式）', 'error');
+                    return;
+                }
+                
+                showLoading();
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        workbook = XLSX.read(data, { type: 'array' });
+                        
+                        if (workbook.SheetNames.length === 0) {
+                            hideLoading();
+                            showMessage('Excel文件中没有工作表', 'error');
+                            return;
+                        }
+                        
+                        // 默认使用第一个工作表
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        
+                        // 将工作表转换为JSON
+                        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                        originalData = jsonData;
+                        fullData = jsonData; // 保存完整的原始数据
+                        
+                        // 显示结果区域
+                        resultSection.style.display = 'block';
+                        
+                        if (originalData.length === 0) {
+                            // 显示无数据消息
+                            showMessage('所选工作表中没有数据', 'error');
+                            
+                            // 清空表格
+                            modalDataTable.innerHTML = '';
+                            
+                            // 清空数据类型检测结果
+                            const detectionResult = document.getElementById('detectionResult');
+                            detectionResult.innerHTML = '';
+                            
+                            // 隐藏行转列配置
+                            pivotConfig.style.display = 'none';
+                            document.getElementById('pivotButton').style.display = 'none';
+                            
+                            // 隐藏完成按钮
+                            completeDataSelectionBtn.style.display = 'none';
+                        } else {
+                            // 自动检测数据类型
+                            const detectedType = detectDataType();
+                            
+                            // 显示结果
+                            displayModalResult();
+                            
+                            // 显示数据类型检测结果
+                            displayDataTypeResult(detectedType);
+                            
+                            // 显示成功消息
+                            showMessage(`Excel文件解析成功，共 ${workbook.SheetNames.length} 个工作表，当前使用: ${firstSheetName}`, 'success');
+                            
+                            // 显示完成按钮
+                            completeDataSelectionBtn.style.display = 'inline-block';
+                        }
+                        
+                        hideLoading();
+                        
+                        // 显示重新选择工作表和选择字段按钮
+                        document.getElementById('reselectSheet').style.display = 'inline-block';
+                        document.getElementById('selectFields').style.display = 'inline-block';
+                        
+                        // 初始化选中字段为所有字段
+                        if (originalData.length > 0) {
+                            selectedFields = Object.keys(originalData[0]);
+                        }
+                    } catch (error) {
+                        console.error('解析Excel文件时出错:', error);
+                        hideLoading();
+                        showMessage('解析Excel文件时出错，请检查文件格式', 'error');
+                    }
+                };
+                
+                reader.onerror = function() {
+                    hideLoading();
+                    showMessage('读取文件时出错', 'error');
+                };
+                
+                reader.readAsArrayBuffer(selectedFile);
+            });
+            
+            // 显示加载动画
+            function showLoading() {
+                loadingOverlay.style.display = 'flex';
+            }
+            
+            // 隐藏加载动画
+            function hideLoading() {
+                loadingOverlay.style.display = 'none';
+            }
+            
+            // 显示消息
+            function showMessage(text, type) {
+                resultSection.style.display = 'block';
+                resultMessage.innerHTML = `<div class="message ${type}-message">${text}</div>`;
+            }
+            
+            // 显示Sheet选择弹窗
+            function showSheetModal() {
+                // 清空下拉选项
+                sheetSelect.innerHTML = '';
+                
+                // 添加Sheet选项
+                workbook.SheetNames.forEach((sheetName, index) => {
+                    const sheet = workbook.Sheets[sheetName];
+                    const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1:A1');
+                    const rowCount = range.e.r - range.s.r + 1;
+                    const colCount = range.e.c - range.s.c + 1;
+                    
+                    const option = document.createElement('option');
+                    option.value = sheetName;
+                    option.textContent = `${sheetName} (${rowCount} 行 × ${colCount} 列)`;
+                    if (index === 0) {
+                        option.selected = true;
+                    }
+                    sheetSelect.appendChild(option);
+                });
+                
+                // 更新预览
+                updateSheetPreview(sheetSelect.value);
+                
+                // 显示弹窗
+                sheetModal.style.display = 'flex';
+            }
+            
+            // 更新Sheet预览
+            function updateSheetPreview(sheetName) {
+                // 获取选定的工作表
+                const worksheet = workbook.Sheets[sheetName];
+                
+                // 将工作表转换为JSON
+                const previewData = XLSX.utils.sheet_to_json(worksheet);
+                
+                // 清空预览表格
+                modalPreviewTable.innerHTML = '';
+                
+                if (previewData.length === 0) {
+                    modalPreviewTable.innerHTML = '<tr><td colspan="100%" style="text-align: center; padding: 20px; color: #718096;">该工作表中没有数据</td></tr>';
+                    return;
+                }
+                
+                // 只显示前5行预览
+                const limitedData = previewData.slice(0, 5);
+                
+                // 获取列名
+                const headers = Object.keys(limitedData[0]);
+                
+                // 创建表头
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                headers.forEach(header => {
+                    const th = document.createElement('th');
+                    th.textContent = header;
+                    th.style.padding = '8px';
+                    th.style.borderBottom = '2px solid #e2e8f0';
+                    th.style.backgroundColor = '#f8fafc';
+                    th.style.fontWeight = '600';
+                    th.style.color = '#2d3748';
+                    headerRow.appendChild(th);
+                });
+                thead.appendChild(headerRow);
+                modalPreviewTable.appendChild(thead);
+                
+                // 创建表体
+                const tbody = document.createElement('tbody');
+                limitedData.forEach(row => {
+                    const tr = document.createElement('tr');
+                    headers.forEach(header => {
+                        const td = document.createElement('td');
+                        td.textContent = row[header] || '';
+                        td.style.padding = '8px';
+                        td.style.borderBottom = '1px solid #e2e8f0';
+                        td.style.color = '#4a5568';
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+                modalPreviewTable.appendChild(tbody);
+            }
+            
+            // 隐藏Sheet选择弹窗
+            function hideSheetModal() {
+                sheetModal.style.display = 'none';
+            }
+            
+            // Sheet选择下拉框变化事件
+            sheetSelect.addEventListener('change', function() {
+                const selectedSheet = this.value;
+                updateSheetPreview(selectedSheet);
+            });
+            
+            // 关闭弹窗按钮点击事件
+            closeModal.addEventListener('click', function() {
+                hideSheetModal();
+            });
+            
+            // 取消按钮点击事件
+            cancelSheet.addEventListener('click', function() {
+                hideSheetModal();
+            });
+            
+            // 确认选择工作表按钮点击事件
+            confirmSheet.addEventListener('click', function() {
+                const selectedSheet = sheetSelect.value;
+                if (!selectedSheet) {
+                    showMessage('请选择一个工作表', 'error');
+                    return;
+                }
+                
+                // 获取选定的工作表
+                const worksheet = workbook.Sheets[selectedSheet];
+                
+                // 将工作表转换为JSON
+                const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                originalData = jsonData;
+                fullData = jsonData; // 保存完整的原始数据
+                
+                // 初始化选中字段为所有字段
+                selectedFields = Object.keys(fullData[0]);
+                
+                // 重置行转列状态
+                prePivotData = [];
+                isPivoted = false;
+                
+                // 隐藏弹窗
+                hideSheetModal();
+                
+                // 显示结果区域
+                resultSection.style.display = 'block';
+                
+                if (originalData.length === 0) {
+                    // 显示无数据消息
+                    showMessage('所选工作表中没有数据', 'error');
+                    
+                    // 清空表格
+                    dataTable.innerHTML = '';
+                    
+                    // 清空数据类型检测结果
+                    const detectionResult = document.getElementById('detectionResult');
+                    detectionResult.innerHTML = '';
+                    
+                    // 隐藏行转列配置
+                    pivotConfig.style.display = 'none';
+                    
+                    return;
+                }
+                
+                // 清空之前的错误消息
+                resultMessage.innerHTML = '';
+                
+                // 自动检测数据类型
+                const detectedType = detectDataType();
+                
+                // 显示结果
+                displayResult();
+                
+                // 显示数据类型检测结果
+                displayDataTypeResult(detectedType);
+                
+                // 显示成功消息
+                showMessage(`成功切换到工作表: ${selectedSheet}`, 'success');
+            });
+            
+            // 显示结果（主界面）
+            function displayResult() {
+                if (originalData.length === 0) return;
+                
+                // 显示结果区域
+                dataPreviewSection.style.display = 'block';
+                
+                // 重置当前页码
+                currentPage = 1;
+                
+                // 显示分页数据
+                displayPaginationData();
+                
+                // 更新分页控件
+                updatePaginationControls();
+            }
+            
+            // 显示结果（模态窗口）
+            function displayModalResult() {
+                if (originalData.length === 0) return;
+                
+                // 重置当前页码
+                modalCurrentPage = 1;
+                
+                // 显示分页数据
+                displayModalPaginationData();
+                
+                // 更新分页控件
+                updateModalPaginationControls();
+            }
+            
+            // 显示分页数据（主界面）
+            function displayPaginationData() {
+                if (originalData.length === 0) return;
+                
+                // 清空表格
+                dataTable.innerHTML = '';
+                
+                // 获取列名
+                const headers = Object.keys(originalData[0]);
+                
+                // 创建表头
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                headers.forEach(header => {
+                    const th = document.createElement('th');
+                    th.textContent = header;
+                    headerRow.appendChild(th);
+                });
+                thead.appendChild(headerRow);
+                dataTable.appendChild(thead);
+                
+                // 计算分页数据范围
+                const startIndex = (currentPage - 1) * pageSize;
+                const endIndex = Math.min(startIndex + pageSize, originalData.length);
+                const paginatedData = originalData.slice(startIndex, endIndex);
+                
+                // 创建表体
+                const tbody = document.createElement('tbody');
+                paginatedData.forEach(row => {
+                    const tr = document.createElement('tr');
+                    headers.forEach(header => {
+                        const td = document.createElement('td');
+                        td.textContent = row[header] || '';
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+                dataTable.appendChild(tbody);
+                
+                // 更新显示范围
+                document.getElementById('showingRange').textContent = `${startIndex + 1}-${endIndex}`;
+                document.getElementById('totalRecords').textContent = originalData.length;
+            }
+            
+            // 显示分页数据（模态窗口）
+            function displayModalPaginationData() {
+                if (originalData.length === 0) return;
+                
+                // 清空表格
+                modalDataTable.innerHTML = '';
+                
+                // 获取列名
+                const headers = Object.keys(originalData[0]);
+                
+                // 创建表头
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                headers.forEach(header => {
+                    const th = document.createElement('th');
+                    th.textContent = header;
+                    headerRow.appendChild(th);
+                });
+                thead.appendChild(headerRow);
+                modalDataTable.appendChild(thead);
+                
+                // 计算分页数据范围
+                const startIndex = (modalCurrentPage - 1) * pageSize;
+                const endIndex = Math.min(startIndex + pageSize, originalData.length);
+                const paginatedData = originalData.slice(startIndex, endIndex);
+                
+                // 创建表体
+                const tbody = document.createElement('tbody');
+                paginatedData.forEach(row => {
+                    const tr = document.createElement('tr');
+                    headers.forEach(header => {
+                        const td = document.createElement('td');
+                        td.textContent = row[header] || '';
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+                modalDataTable.appendChild(tbody);
+                
+                // 更新显示范围
+                modalShowingRange.textContent = `${startIndex + 1}-${endIndex}`;
+                modalTotalRecords.textContent = originalData.length;
+            }
+            
+            // 更新分页控件（主界面）
+            function updatePaginationControls() {
+                const pageSelect = document.getElementById('pageSelect');
+                const prevPageBtn = document.getElementById('prevPage');
+                const nextPageBtn = document.getElementById('nextPage');
+                
+                // 计算总页数
+                const totalPages = Math.ceil(originalData.length / pageSize);
+                
+                // 清空页码选择
+                pageSelect.innerHTML = '';
+                
+                // 添加页码选项（最多10页）
+                const maxPagesToShow = 10;
+                const startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+                const endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+                
+                for (let i = startPage; i <= endPage; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = `第 ${i} 页`;
+                    if (i === currentPage) {
+                        option.selected = true;
+                    }
+                    pageSelect.appendChild(option);
+                }
+                
+                // 禁用/启用上一页/下一页按钮
+                prevPageBtn.disabled = currentPage === 1;
+                nextPageBtn.disabled = currentPage === totalPages;
+            }
+            
+            // 更新分页控件（模态窗口）
+            function updateModalPaginationControls() {
+                const pageSelect = modalPageSelect;
+                const prevPageBtn = modalPrevPageBtn;
+                const nextPageBtn = modalNextPageBtn;
+                
+                // 计算总页数
+                const totalPages = Math.ceil(originalData.length / pageSize);
+                
+                // 清空页码选择
+                pageSelect.innerHTML = '';
+                
+                // 添加页码选项（最多10页）
+                const maxPagesToShow = 10;
+                const startPage = Math.max(1, modalCurrentPage - Math.floor(maxPagesToShow / 2));
+                const endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+                
+                for (let i = startPage; i <= endPage; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = `第 ${i} 页`;
+                    if (i === modalCurrentPage) {
+                        option.selected = true;
+                    }
+                    pageSelect.appendChild(option);
+                }
+                
+                // 禁用/启用上一页/下一页按钮
+                prevPageBtn.disabled = modalCurrentPage === 1;
+                nextPageBtn.disabled = modalCurrentPage === totalPages;
+            }
+            
+            // 上一页按钮点击事件
+            document.getElementById('prevPage').addEventListener('click', function() {
+                if (currentPage > 1) {
+                    currentPage--;
+                    displayPaginationData();
+                    updatePaginationControls();
+                }
+            });
+            
+            // 下一页按钮点击事件
+            document.getElementById('nextPage').addEventListener('click', function() {
+                const totalPages = Math.ceil(originalData.length / pageSize);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    displayPaginationData();
+                    updatePaginationControls();
+                }
+            });
+            
+            // 页码选择事件
+            document.getElementById('pageSelect').addEventListener('change', function() {
+                currentPage = parseInt(this.value);
+                displayPaginationData();
+                updatePaginationControls();
+            });
+            
+            // 模态窗口上一页按钮点击事件
+            modalPrevPageBtn.addEventListener('click', function() {
+                if (modalCurrentPage > 1) {
+                    modalCurrentPage--;
+                    displayModalPaginationData();
+                    updateModalPaginationControls();
+                }
+            });
+            
+            // 模态窗口下一页按钮点击事件
+            modalNextPageBtn.addEventListener('click', function() {
+                const totalPages = Math.ceil(originalData.length / pageSize);
+                if (modalCurrentPage < totalPages) {
+                    modalCurrentPage++;
+                    displayModalPaginationData();
+                    updateModalPaginationControls();
+                }
+            });
+            
+            // 模态窗口页码选择事件
+            modalPageSelect.addEventListener('change', function() {
+                modalCurrentPage = parseInt(this.value);
+                displayModalPaginationData();
+                updateModalPaginationControls();
+            });
+            
+            // 主界面查看全部数据按钮点击事件
+            document.getElementById('viewAllData').addEventListener('click', function() {
+                if (originalData.length === 0) {
+                    showMessage('没有数据可查看', 'error');
+                    return;
+                }
+                
+                showAllDataModal();
+            });
+            
+            // 模态窗口查看全部数据按钮点击事件
+            modalViewAllDataBtn.addEventListener('click', function() {
+                if (originalData.length === 0) {
+                    showMessage('没有数据可查看', 'error');
+                    return;
+                }
+                
+                showAllDataModal();
+            });
+            
+            // 显示全部数据弹窗
+            function showAllDataModal() {
+                console.log('显示全部数据弹窗');
+                const allDataModal = document.getElementById('allDataModal');
+                console.log('allDataModal:', allDataModal);
+                
+                // 重置当前页码
+                allDataCurrentPage = 1;
+                
+                try {
+                    // 显示分页数据
+                    displayAllDataPagination();
+                    console.log('显示分页数据成功');
+                    
+                    // 更新分页控件
+                    updateAllDataPaginationControls();
+                    console.log('更新分页控件成功');
+                    
+                    // 显示弹窗
+                    allDataModal.style.display = 'flex';
+                    console.log('显示弹窗成功');
+                } catch (error) {
+                    console.error('显示全部数据弹窗时出错:', error);
+                    showMessage('显示全部数据时出错', 'error');
+                }
+            }
+            
+            // 显示全部数据分页
+            function displayAllDataPagination() {
+                const allDataTable = document.getElementById('allDataTable');
+                
+                // 清空表格
+                allDataTable.innerHTML = '';
+                
+                // 获取列名
+                const headers = Object.keys(originalData[0]);
+                
+                // 创建表头
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                headers.forEach(header => {
+                    const th = document.createElement('th');
+                    th.textContent = header;
+                    th.style.padding = '12px 16px';
+                    th.style.borderBottom = '2px solid #e2e8f0';
+                    th.style.backgroundColor = '#f8fafc';
+                    th.style.fontWeight = '600';
+                    th.style.color = '#2d3748';
+                    headerRow.appendChild(th);
+                });
+                thead.appendChild(headerRow);
+                allDataTable.appendChild(thead);
+                
+                // 计算分页数据范围
+                const startIndex = (allDataCurrentPage - 1) * allDataPageSize;
+                const endIndex = Math.min(startIndex + allDataPageSize, originalData.length);
+                const paginatedData = originalData.slice(startIndex, endIndex);
+                
+                // 创建表体
+                const tbody = document.createElement('tbody');
+                paginatedData.forEach(row => {
+                    const tr = document.createElement('tr');
+                    headers.forEach(header => {
+                        const td = document.createElement('td');
+                        td.textContent = row[header] || '';
+                        td.style.padding = '12px 16px';
+                        td.style.borderBottom = '1px solid #e2e8f0';
+                        td.style.color = '#4a5568';
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+                allDataTable.appendChild(tbody);
+                
+                // 更新显示范围
+                document.getElementById('allDataShowingRange').textContent = `${startIndex + 1}-${endIndex}`;
+                document.getElementById('allDataTotalRecords').textContent = originalData.length;
+            }
+            
+            // 更新全部数据分页控件
+            function updateAllDataPaginationControls() {
+                const pageSelect = document.getElementById('allDataPageSelect');
+                const prevPageBtn = document.getElementById('allDataPrevPage');
+                const nextPageBtn = document.getElementById('allDataNextPage');
+                
+                // 计算总页数
+                const totalPages = Math.ceil(originalData.length / allDataPageSize);
+                
+                // 清空页码选择
+                pageSelect.innerHTML = '';
+                
+                // 添加页码选项（最多10页）
+                const maxPagesToShow = 10;
+                const startPage = Math.max(1, allDataCurrentPage - Math.floor(maxPagesToShow / 2));
+                const endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+                
+                for (let i = startPage; i <= endPage; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = `第 ${i} 页`;
+                    if (i === allDataCurrentPage) {
+                        option.selected = true;
+                    }
+                    pageSelect.appendChild(option);
+                }
+                
+                // 禁用/启用上一页/下一页按钮
+                prevPageBtn.disabled = allDataCurrentPage === 1;
+                nextPageBtn.disabled = allDataCurrentPage === totalPages;
+            }
+            
+            // 全部数据上一页按钮点击事件
+            document.getElementById('allDataPrevPage').addEventListener('click', function() {
+                if (allDataCurrentPage > 1) {
+                    allDataCurrentPage--;
+                    displayAllDataPagination();
+                    updateAllDataPaginationControls();
+                }
+            });
+            
+            // 全部数据下一页按钮点击事件
+            document.getElementById('allDataNextPage').addEventListener('click', function() {
+                const totalPages = Math.ceil(originalData.length / allDataPageSize);
+                if (allDataCurrentPage < totalPages) {
+                    allDataCurrentPage++;
+                    displayAllDataPagination();
+                    updateAllDataPaginationControls();
+                }
+            });
+            
+            // 全部数据页码选择事件
+            document.getElementById('allDataPageSelect').addEventListener('change', function() {
+                allDataCurrentPage = parseInt(this.value);
+                displayAllDataPagination();
+                updateAllDataPaginationControls();
+            });
+            
+            // 关闭全部数据弹窗
+            document.getElementById('closeAllDataModal').addEventListener('click', function() {
+                document.getElementById('allDataModal').style.display = 'none';
+            });
+            
+            // 自动检测数据类型
+            function detectDataType() {
+                if (originalData.length === 0) return 'unknown';
+                
+                const headers = Object.keys(originalData[0]);
+                let timeColumns = [];
+                let idColumns = [];
+                
+                // 分析列名，识别时间列和个体标识列
+                headers.forEach(header => {
+                    const headerLower = header.toLowerCase();
+                    
+                    // 时间列识别
+                    if (headerLower.includes('year') || headerLower.includes('date') || headerLower.includes('time') || 
+                        headerLower.includes('period') || headerLower.includes('quarter') || headerLower.includes('month') ||
+                        // 直接识别年份格式的列名
+                        /^\d{4}$/.test(header)) {
+                        timeColumns.push(header);
+                    }
+                    
+                    // 个体标识列识别
+                    if (headerLower.includes('id') || headerLower.includes('code') || headerLower.includes('firm') || 
+                        headerLower.includes('company') || headerLower.includes('individual') || headerLower.includes('person') ||
+                        headerLower.includes('country') || headerLower.includes('region') || headerLower.includes('province') ||
+                        headerLower.includes('city') || headerLower.includes('industry') ||
+                        headerLower.includes('name') ||
+                        // 尝试识别最后一列作为标识列
+                        (header === headers[headers.length - 1] && !/^\d{4}$/.test(header) && isNaN(header))) {
+                        idColumns.push(header);
+                    }
+                });
+                
+                // 分析数据结构
+                if (timeColumns.length > 0 && idColumns.length > 0) {
+                    // 检查是否为面板数据（每个个体在每个时间点都有数据）
+                    const idValues = new Set();
+                    const timeValues = new Set();
+                    
+                    originalData.forEach(row => {
+                        idColumns.forEach(idCol => {
+                            if (row[idCol]) idValues.add(row[idCol]);
+                        });
+                        timeColumns.forEach(timeCol => {
+                            if (row[timeCol]) timeValues.add(row[timeCol]);
+                        });
+                    });
+                    
+                    // 估算预期的面板数据行数
+                    const expectedRows = idValues.size * timeValues.size;
+                    
+                    // 如果实际行数接近预期行数，认为是面板数据
+                    if (originalData.length >= expectedRows * 0.8) {
+                        return 'panel';
+                    }
+                }
+                
+                // 检查是否为行转列数据（基于用户提供的原理）
+                // 行转列数据的特征：
+                // 1. 存在聚合字段（Value）：数值型字段 > 文本型字段
+                // 2. 存在透视字段（Pivot）：文本型字段，不同值的数量最少
+                // 3. 存在分组字段（Group）：剩余所有字段
+                if (headers.length >= 3) { // 至少有3列
+                    // 分析每个列的数据类型和特征
+                    const columnStats = {};
+                    
+                    headers.forEach(header => {
+                        let stringCount = 0;
+                        let numberCount = 0;
+                        let uniqueValues = new Set();
+                        let totalCount = 0;
+                        
+                        originalData.forEach(row => {
+                            totalCount++;
+                            const value = row[header];
+                            
+                            if (value !== undefined && value !== null && value !== '') {
+                                uniqueValues.add(value);
+                                if (typeof value === 'string') {
+                                    stringCount++;
+                                } else if (!isNaN(value)) {
+                                    numberCount++;
+                                }
+                            }
+                        });
+                        
+                        columnStats[header] = {
+                            stringCount,
+                            numberCount,
+                            uniqueCount: uniqueValues.size,
+                            totalCount,
+                            isNumeric: numberCount / totalCount > 0.6,
+                            isCategorical: stringCount / totalCount > 0.6
+                        };
+                    });
+                    
+                    // 1. 识别聚合字段（Value）：优先选择数值型字段
+                    const valueColumns = headers.filter(header => columnStats[header].isNumeric);
+                    
+                    // 如果没有数值型字段，选择文本型字段
+                    if (valueColumns.length === 0) {
+                        const textColumns = headers.filter(header => columnStats[header].isCategorical);
+                        if (textColumns.length > 0) {
+                            valueColumns.push(textColumns[0]);
+                        }
+                    }
+                    
+                    if (valueColumns.length > 0) {
+                        // 2. 识别透视字段（Pivot）：文本型字段，不同值的数量最少
+                        const nonValueColumns = headers.filter(header => !valueColumns.includes(header));
+                        const categoricalColumns = nonValueColumns.filter(header => columnStats[header].isCategorical);
+                        
+                        if (categoricalColumns.length > 0) {
+                            // 选择不同值数量最少的列作为透视字段
+                            let pivotColumn = categoricalColumns[0];
+                            let minUniqueCount = columnStats[pivotColumn].uniqueCount;
+                            
+                            categoricalColumns.forEach(col => {
+                                if (columnStats[col].uniqueCount < minUniqueCount) {
+                                    pivotColumn = col;
+                                    minUniqueCount = columnStats[col].uniqueCount;
+                                }
+                            });
+                            
+                            // 3. 识别分组字段（Group）：剩余所有字段
+                            const groupColumns = nonValueColumns.filter(header => header !== pivotColumn);
+                            
+                            // 行转列数据的判断条件：
+                            // 1. 至少有一个聚合字段
+                            // 2. 至少有一个透视字段
+                            // 3. 至少有一个分组字段
+                            // 4. 透视字段的不同值数量适中（通常小于10）
+                            if (valueColumns.length > 0 && categoricalColumns.length > 0 && groupColumns.length > 0 && minUniqueCount < 10) {
+                                return 'pivot';
+                            }
+                        }
+                    }
+                    
+                    // 传统的列名格式检测
+                    // 检查是否有很多列看起来像是变量值（如数字、年份等）
+                    let valueLikeColumns = 0;
+                    headers.forEach(header => {
+                        // 检查是否为年份格式
+                        if (/^\d{4}$/.test(header)) {
+                            valueLikeColumns++;
+                        }
+                        // 检查是否为纯数字
+                        else if (!isNaN(header) && header.trim() !== '') {
+                            valueLikeColumns++;
+                        }
+                        // 检查是否为季度格式（如Q1, Q2等）
+                        else if (/^Q[1-4]$/i.test(header)) {
+                            valueLikeColumns++;
+                        }
+                        // 检查是否为月份格式（如Jan, Feb等）
+                        else if (/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/i.test(header)) {
+                            valueLikeColumns++;
+                        }
+                    });
+                    
+                    // 行转列数据的判断条件：
+                    // 1. 至少有1个标识列
+                    // 2. 变量值列的数量大于标识列的数量
+                    // 3. 变量值列占总列数的比例较高（如超过50%）
+                    if (idColumns.length >= 1 && valueLikeColumns > idColumns.length && valueLikeColumns > headers.length * 0.5) {
+                        return 'pivot';
+                    }
+                    
+                    // 额外的判断条件：如果大部分列名是数字格式，也认为是行转列数据
+                    if (valueLikeColumns > headers.length * 0.6) {
+                        return 'pivot';
+                    }
+                }
+                
+                // 默认认为是截面数据
+                return 'crossSection';
+            }
+            
+            // 显示数据类型检测结果
+            function displayDataTypeResult(detectedType) {
+                const detectionResult = document.getElementById('detectionResult');
+                
+                // 重置单选按钮
+                dataTypeRadios.forEach(radio => {
+                    radio.checked = false;
+                });
+                
+                // 设置默认选中的单选按钮
+                const defaultRadio = document.querySelector(`input[name="dataType"][value="${detectedType}"]`);
+                if (defaultRadio) {
+                    defaultRadio.checked = true;
+                }
+                
+                // 显示检测结果
+                let typeName = '';
+                let typeDescription = '';
+                
+                switch (detectedType) {
+                    case 'crossSection':
+                        typeName = '截面数据';
+                        typeDescription = '同一时间点的不同个体数据';
+                        break;
+                    case 'panel':
+                        typeName = '面板数据';
+                        typeDescription = '同一批个体在不同时间点的数据';
+                        break;
+                    case 'pivot':
+                        typeName = '行转列数据';
+                        typeDescription = '需要进行行转列转换的数据';
+                        break;
+                    default:
+                        typeName = '未知数据类型';
+                        typeDescription = '无法自动识别数据类型，请手动选择';
+                }
+                
+                detectionResult.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="font-size: 16px; font-weight: 500; margin-bottom: 5px;">自动检测结果: <span style="color: #4299e1;">${typeName}</span></p>
+                            <p style="font-size: 14px; color: #718096;">${typeDescription}</p>
+                        </div>
+                        <div style="padding: 8px 16px; background-color: #ebf8ff; color: #2b6cb0; border-radius: 6px; font-size: 14px; font-weight: 500;">
+                            ${typeName}
+                        </div>
+                    </div>
+                `;
+                
+                // 显示或隐藏行转列配置
+                togglePivotConfig(detectedType);
+                
+                // 填充行转列配置选项
+                if (detectedType === 'pivot' && originalData.length > 0) {
+                    populatePivotOptions();
+                }
+            }
+            
+            // 切换行转列配置面板
+            function togglePivotConfig(dataType) {
+                const pivotButton = document.getElementById('pivotButton');
+                if (dataType === 'pivot') {
+                    pivotConfig.style.display = 'block';
+                    pivotButton.style.display = 'block';
+                } else {
+                    pivotConfig.style.display = 'none';
+                    pivotButton.style.display = 'none';
+                }
+            }
+            
+            // 行转列配置折叠/展开功能
+            document.getElementById('pivotConfigHeader').addEventListener('click', function() {
+                const content = document.getElementById('pivotConfigContent');
+                const toggle = document.getElementById('pivotConfigToggle');
+                
+                if (content.style.display === 'none') {
+                    content.style.display = 'block';
+                    toggle.style.transform = 'rotate(180deg)';
+                } else {
+                    content.style.display = 'none';
+                    toggle.style.transform = 'rotate(0deg)';
+                }
+            });
+            
+            // 填充行转列配置选项
+            function populatePivotOptions() {
+                if (originalData.length === 0) return;
+                
+                const headers = Object.keys(originalData[0]);
+                
+                // 分析每个列的数据类型和特征
+                const columnStats = {};
+                
+                headers.forEach(header => {
+                    let stringCount = 0;
+                    let numberCount = 0;
+                    let uniqueValues = new Set();
+                    let totalCount = 0;
+                    
+                    originalData.forEach(row => {
+                        totalCount++;
+                        const value = row[header];
+                        
+                        if (value !== undefined && value !== null && value !== '') {
+                            uniqueValues.add(value);
+                            if (typeof value === 'string') {
+                                stringCount++;
+                            } else if (!isNaN(value)) {
+                                numberCount++;
+                            }
+                        }
+                    });
+                    
+                    columnStats[header] = {
+                        stringCount,
+                        numberCount,
+                        uniqueCount: uniqueValues.size,
+                        totalCount,
+                        isNumeric: numberCount / totalCount > 0.6,
+                        isCategorical: stringCount / totalCount > 0.6
+                    };
+                });
+                
+                // 1. 识别聚合字段（Value）：优先选择数值型字段
+                const valueColumns = headers.filter(header => columnStats[header].isNumeric);
+                
+                // 如果没有数值型字段，选择文本型字段
+                if (valueColumns.length === 0) {
+                    const textColumns = headers.filter(header => columnStats[header].isCategorical);
+                    if (textColumns.length > 0) {
+                        valueColumns.push(textColumns[0]);
+                    }
+                }
+                
+                // 2. 识别透视字段（Pivot）：文本型字段，不同值的数量最少
+                const nonValueColumns = headers.filter(header => !valueColumns.includes(header));
+                const categoricalColumns = nonValueColumns.filter(header => columnStats[header].isCategorical);
+                
+                let pivotColumn = '';
+                if (categoricalColumns.length > 0) {
+                    // 选择不同值数量最少的列作为透视字段
+                    pivotColumn = categoricalColumns[0];
+                    let minUniqueCount = columnStats[pivotColumn].uniqueCount;
+                    
+                    categoricalColumns.forEach(col => {
+                        if (columnStats[col].uniqueCount < minUniqueCount) {
+                            pivotColumn = col;
+                            minUniqueCount = columnStats[col].uniqueCount;
+                        }
+                    });
+                }
+                
+                // 3. 识别分组字段（Group）：剩余所有字段
+                const groupColumns = nonValueColumns.filter(header => header !== pivotColumn);
+                
+                // 填充标识列选项（分组字段）
+                idColumn.innerHTML = '';
+                groupColumns.forEach(header => {
+                    const option = document.createElement('option');
+                    option.value = header;
+                    option.textContent = header;
+                    idColumn.appendChild(option);
+                });
+                
+                // 如果没有分组字段，使用所有非值列
+                if (groupColumns.length === 0 && nonValueColumns.length > 0) {
+                    nonValueColumns.forEach(header => {
+                        const option = document.createElement('option');
+                        option.value = header;
+                        option.textContent = header;
+                        idColumn.appendChild(option);
+                    });
+                }
+                
+                // 填充变量列范围选项（透视字段）
+                valueStartColumn.innerHTML = '';
+                valueEndColumn.innerHTML = '';
+                
+                if (pivotColumn) {
+                    const option1 = document.createElement('option');
+                    option1.value = pivotColumn;
+                    option1.textContent = pivotColumn;
+                    valueStartColumn.appendChild(option1);
+                    
+                    const option2 = document.createElement('option');
+                    option2.value = pivotColumn;
+                    option2.textContent = pivotColumn;
+                    valueEndColumn.appendChild(option2);
+                } else if (categoricalColumns.length > 0) {
+                    // 如果没有识别出透视字段，使用第一个分类列
+                    categoricalColumns.forEach(header => {
+                        const option1 = document.createElement('option');
+                        option1.value = header;
+                        option1.textContent = header;
+                        valueStartColumn.appendChild(option1);
+                        
+                        const option2 = document.createElement('option');
+                        option2.value = header;
+                        option2.textContent = header;
+                        valueEndColumn.appendChild(option2);
+                    });
+                } else {
+                    // 否则使用所有非值列
+                    nonValueColumns.forEach(header => {
+                        const option1 = document.createElement('option');
+                        option1.value = header;
+                        option1.textContent = header;
+                        valueStartColumn.appendChild(option1);
+                        
+                        const option2 = document.createElement('option');
+                        option2.value = header;
+                        option2.textContent = header;
+                        valueEndColumn.appendChild(option2);
+                    });
+                }
+                
+                // 默认选择第一个选项
+                if (valueStartColumn.options.length > 0) {
+                    valueStartColumn.value = valueStartColumn.options[0].value;
+                }
+                if (valueEndColumn.options.length > 0) {
+                    valueEndColumn.value = valueEndColumn.options[0].value;
+                }
+            }
+            
+            // 数据类型单选按钮事件监听器
+            dataTypeRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const selectedType = this.value;
+                    togglePivotConfig(selectedType);
+                    
+                    // 填充行转列配置选项
+                    if (selectedType === 'pivot' && originalData.length > 0) {
+                        populatePivotOptions();
+                    }
+                });
+            });
+            
+            // 行转列按钮点击事件
+            pivotButton.addEventListener('click', function() {
+                if (originalData.length === 0) {
+                    showMessage('没有数据可转换', 'error');
+                    return;
+                }
+                
+                showLoading();
+                
+                try {
+                    if (isPivoted) {
+                        // 恢复到行转列之前的数据
+                        originalData = prePivotData;
+                        fullData = prePivotData;
+                        selectedFields = Object.keys(prePivotData[0]);
+                        isPivoted = false;
+                        
+                        // 显示结果
+                        displayModalResult();
+                        
+                        hideLoading();
+                        showMessage('已恢复到行转列之前的数据', 'success');
+                    } else {
+                        const selectedIdColumn = idColumn.value;
+                        const selectedStartColumn = valueStartColumn.value;
+                        const selectedEndColumn = valueEndColumn.value;
+                        const variableColumnName = newVariableColumnName.value || 'year';
+                        const valueColumnName = newValueColumnName.value || 'value';
+                        
+                        if (!selectedIdColumn || !selectedStartColumn || !selectedEndColumn) {
+                            hideLoading();
+                            showMessage('请填写所有配置项', 'error');
+                            return;
+                        }
+                        
+                        // 保存行转列之前的数据
+                        prePivotData = [...originalData];
+                        
+                        // 执行行转列
+                        const pivotedData = pivotData(originalData, selectedIdColumn, selectedStartColumn, selectedEndColumn, variableColumnName, valueColumnName);
+                        
+                        // 更新数据
+                        originalData = pivotedData;
+                        fullData = pivotedData;
+                        selectedFields = Object.keys(pivotedData[0]);
+                        isPivoted = true;
+                        
+                        // 显示结果
+                        displayModalResult();
+                        
+                        hideLoading();
+                        showMessage(`行转列转换成功，共 ${pivotedData.length} 行数据`, 'success');
+                    }
+                } catch (error) {
+                    console.error('行转列转换时出错:', error);
+                    hideLoading();
+                    showMessage('行转列转换时出错，请检查配置', 'error');
+                }
+            });
+            
+            // 行转列转换函数（只执行宽表转长表）
+            function pivotData(data, idColumn, startColumn, endColumn, variableColumnName, valueColumnName) {
+                // 分析每个列的数据类型和特征
+                const headers = Object.keys(data[0]);
+                const columnStats = {};
+                
+                headers.forEach(header => {
+                    let stringCount = 0;
+                    let numberCount = 0;
+                    let uniqueValues = new Set();
+                    let totalCount = 0;
+                    
+                    data.forEach(row => {
+                        totalCount++;
+                        const value = row[header];
+                        
+                        if (value !== undefined && value !== null && value !== '') {
+                            uniqueValues.add(value);
+                            if (typeof value === 'string') {
+                                stringCount++;
+                            } else if (!isNaN(value)) {
+                                numberCount++;
+                            }
+                        }
+                    });
+                    
+                    columnStats[header] = {
+                        stringCount,
+                        numberCount,
+                        uniqueCount: uniqueValues.size,
+                        totalCount,
+                        isNumeric: numberCount / totalCount > 0.6,
+                        isCategorical: stringCount / totalCount > 0.6
+                    };
+                });
+                
+                // 1. 识别聚合字段（Value）：优先选择数值型字段
+                const valueColumns = headers.filter(header => columnStats[header].isNumeric);
+                
+                // 如果没有数值型字段，选择文本型字段
+                if (valueColumns.length === 0) {
+                    const textColumns = headers.filter(header => columnStats[header].isCategorical);
+                    if (textColumns.length > 0) {
+                        valueColumns.push(textColumns[0]);
+                    }
+                }
+                
+                // 2. 识别分组字段（Group）：使用用户选择的标识列
+                const groupColumns = [idColumn];
+                
+                // 宽表转长表
+                const result = [];
+                
+                data.forEach(row => {
+                    // 构建分组值对象
+                    const groupValues = {};
+                    groupColumns.forEach(col => {
+                        groupValues[col] = row[col];
+                    });
+                    
+                    // 遍历值列作为透视列
+                    valueColumns.forEach(valueCol => {
+                        const value = row[valueCol];
+                        if (value !== undefined && value !== null && value !== '') {
+                            // 创建新行
+                            const newRow = { ...groupValues };
+                            newRow[variableColumnName] = valueCol; // 使用列名作为变量值
+                            newRow[valueColumnName] = value;
+                            result.push(newRow);
+                        }
+                    });
+                });
+                
+                return result;
+            }
+            
+            // 导出为Excel
+            exportExcel.addEventListener('click', function() {
+                if (originalData.length === 0) {
+                    showMessage('没有可导出的数据', 'error');
+                    return;
+                }
+                
+                // 创建工作簿
+                const workbook = XLSX.utils.book_new();
+                const worksheet = XLSX.utils.json_to_sheet(originalData);
+                
+                // 添加工作表
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'Data');
+                
+                // 导出文件
+                XLSX.writeFile(workbook, 'data.xlsx');
+                
+                showMessage('数据已成功导出为Excel文件', 'success');
+            });
+            
+            // 导出为CSV
+            exportCSV.addEventListener('click', function() {
+                if (originalData.length === 0) {
+                    showMessage('没有可导出的数据', 'error');
+                    return;
+                }
+                
+                // 创建CSV内容
+                const csvContent = convertToCSV(originalData);
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'data.csv');
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showMessage('数据已成功导出为CSV文件', 'success');
+            });
+            
+            // 重新选择工作表按钮点击事件
+            document.getElementById('reselectSheet').addEventListener('click', function() {
+                if (workbook) {
+                    showSheetModal();
+                } else {
+                    showMessage('请先上传Excel文件', 'error');
+                }
+            });
+            
+            // 选择字段按钮点击事件
+            document.getElementById('selectFields').addEventListener('click', function() {
+                if (originalData.length > 0) {
+                    showFieldModal();
+                } else {
+                    showMessage('请先上传Excel文件', 'error');
+                }
+            });
+            
+            // 显示字段选择弹窗
+            function showFieldModal() {
+                const fieldList = document.getElementById('fieldList');
+                // 使用完整的字段列表，确保所有字段都显示
+                const headers = Object.keys(fullData[0]);
+                
+                // 清空字段列表
+                fieldList.innerHTML = '';
+                
+                // 添加字段复选框
+                headers.forEach((header, index) => {
+                    const fieldItem = document.createElement('div');
+                    fieldItem.style.display = 'flex';
+                    fieldItem.style.alignItems = 'center';
+                    fieldItem.style.padding = '8px 0';
+                    fieldItem.style.borderBottom = '1px solid #f1f1f1';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = header;
+                    checkbox.checked = selectedFields.includes(header);
+                    checkbox.style.marginRight = '10px';
+                    checkbox.dataset.index = index;
+                    
+                    // 处理复选框点击事件
+                    checkbox.addEventListener('click', function(e) {
+                        const currentIndex = parseInt(this.dataset.index);
+                        
+                        if (e.shiftKey && lastClickedCheckbox) {
+                            // 处理Shift多选
+                            const lastIndex = parseInt(lastClickedCheckbox.dataset.index);
+                            const start = Math.min(currentIndex, lastIndex);
+                            const end = Math.max(currentIndex, lastIndex);
+                            
+                            for (let i = start; i <= end; i++) {
+                                const checkboxes = fieldList.querySelectorAll('input[type="checkbox"]');
+                                checkboxes[i].checked = this.checked;
+                            }
+                        }
+                        
+                        lastClickedCheckbox = this;
+                    });
+                    
+                    const label = document.createElement('label');
+                    label.textContent = header;
+                    label.style.cursor = 'pointer';
+                    
+                    fieldItem.appendChild(checkbox);
+                    fieldItem.appendChild(label);
+                    fieldList.appendChild(fieldItem);
+                });
+                
+                // 显示弹窗
+                document.getElementById('fieldModal').style.display = 'flex';
+            }
+            
+            // 隐藏字段选择弹窗
+            function hideFieldModal() {
+                document.getElementById('fieldModal').style.display = 'none';
+            }
+            
+            // 全选按钮点击事件
+            document.getElementById('selectAllFields').addEventListener('click', function() {
+                const checkboxes = document.querySelectorAll('#fieldList input[type="checkbox"]');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = true;
+                });
+            });
+            
+            // 反选按钮点击事件
+            document.getElementById('deselectAllFields').addEventListener('click', function() {
+                const checkboxes = document.querySelectorAll('#fieldList input[type="checkbox"]');
+                // 首先收集当前选中的选项
+                const currentlyChecked = new Set();
+                checkboxes.forEach(checkbox => {
+                    if (checkbox.checked) {
+                        currentlyChecked.add(checkbox.value);
+                    }
+                });
+                // 然后反选所有选项
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = !currentlyChecked.has(checkbox.value);
+                });
+            });
+            
+            // 取消全选按钮点击事件
+            document.getElementById('clearAllFields').addEventListener('click', function() {
+                const checkboxes = document.querySelectorAll('#fieldList input[type="checkbox"]');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+            });
+            
+            // 关闭字段弹窗按钮点击事件
+            document.getElementById('closeFieldModal').addEventListener('click', function() {
+                hideFieldModal();
+            });
+            
+            // 取消字段选择按钮点击事件
+            document.getElementById('cancelField').addEventListener('click', function() {
+                hideFieldModal();
+            });
+            
+            // 确认字段选择按钮点击事件
+            document.getElementById('confirmField').addEventListener('click', function() {
+                const checkboxes = document.querySelectorAll('#fieldList input[type="checkbox"]:checked');
+                selectedFields = Array.from(checkboxes).map(checkbox => checkbox.value);
+                
+                if (selectedFields.length === 0) {
+                    showMessage('请至少选择一个字段', 'error');
+                    return;
+                }
+                
+                // 过滤数据，只保留选中的字段
+                const filteredData = fullData.map(row => {
+                    const filteredRow = {};
+                    selectedFields.forEach(field => {
+                        filteredRow[field] = row[field];
+                    });
+                    return filteredRow;
+                });
+                
+                // 更新数据
+                originalData = filteredData;
+                
+                // 显示结果
+                displayModalResult();
+                
+                // 显示成功消息
+                showMessage(`成功选择了 ${selectedFields.length} 个字段`, 'success');
+                
+                // 隐藏弹窗
+                hideFieldModal();
+            });
+            
+            // 转换为CSV
+            function convertToCSV(data) {
+                if (data.length === 0) return '';
+                
+                const headers = Object.keys(data[0]);
+                const csvHeaders = headers.join(',');
+                
+                const csvRows = data.map(row => {
+                    return headers.map(header => {
+                        const value = row[header];
+                        if (typeof value === 'string' && (value.includes(',') || value.includes('"') || value.includes('\n'))) {
+                            return '"' + value.replace(/"/g, '""') + '"';
+                        }
+                        return value;
+                    }).join(',');
+                });
+                
+                return [csvHeaders, ...csvRows].join('\n');
+            }
+            
+            // 初始化
+            uploadBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>
