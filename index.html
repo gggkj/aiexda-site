@@ -236,7 +236,14 @@
             justify-content: center;
             align-items: center;
             z-index: 9999;
-            display: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
         }
         
         .loading-spinner {
@@ -934,12 +941,12 @@
             
             // 显示加载动画
             function showLoading() {
-                loadingOverlay.style.display = 'flex';
+                loadingOverlay.classList.add('active');
             }
             
             // 隐藏加载动画
             function hideLoading() {
-                loadingOverlay.style.display = 'none';
+                loadingOverlay.classList.remove('active');
             }
             
             // 显示消息
@@ -1105,7 +1112,7 @@
                 const detectedType = detectDataType();
                 
                 // 显示结果
-                displayResult();
+                displayModalResult();
                 
                 // 显示数据类型检测结果
                 displayDataTypeResult(detectedType);
