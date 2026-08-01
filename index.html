@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Excel上传测试 - 版本一</title>
+    <title>AI 工具站</title>
     <style>
         * {
             margin: 0;
@@ -39,6 +39,107 @@
         .header p {
             font-size: 16px;
             color: #718096;
+        }
+        
+        .home-section {
+            padding: 40px 0 20px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 12px;
+            color: #1a365d;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: #4a5568;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .tool-card {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            padding: 28px;
+            box-shadow: 0 8px 20px rgba(66, 153, 225, 0.08);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(66, 153, 225, 0.14);
+        }
+
+        .tool-card-icon {
+            font-size: 40px;
+            margin-bottom: 18px;
+        }
+
+        .tool-card h3 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            color: #1a365d;
+        }
+
+        .tool-card p {
+            font-size: 15px;
+            line-height: 1.75;
+            color: #4a5568;
+            margin-bottom: 22px;
+        }
+
+        .tool-card .secondary-btn {
+            width: fit-content;
+            padding: 12px 20px;
+            border-radius: 10px;
+        }
+
+        .tool-card.coming-soon {
+            opacity: 0.85;
+        }
+
+        .tool-card.coming-soon .secondary-btn {
+            cursor: not-allowed;
+            background: #f7fafc;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+        }
+
+        .back-tool-list {
+            margin-bottom: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .secondary-btn {
+            background: transparent;
+            color: #2c5282;
+            border: 2px solid #2c5282;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(66, 153, 225, 0.08);
         }
         
         .upload-section {
@@ -319,12 +420,34 @@
     <div class="container">
         <!-- 头部 -->
         <div class="header">
-            <h1>数据处理工具</h1>
-            <p>Excel数据导入、处理和分析</p>
+            <h1>AI 工具站</h1>
+            <p>一个可扩展的工具平台，未来可在此添加更多实用功能。</p>
+        </div>
+
+        <div class="home-section" id="homeSection">
+            <div class="hero">
+                <h1>欢迎来到 AI 工具站</h1>
+                <p>这里是你的工具集入口。先使用 Excel 数据处理工具，后续将陆续扩展更多AI、分析和办公工具。</p>
+            </div>
+            <div class="tool-grid">
+                <div class="tool-card">
+                    <div class="tool-card-icon">📊</div>
+                    <h3>Excel 数据工具</h3>
+                    <p>上传 Excel，自动识别数据类型，执行清洗、转换与导出操作。</p>
+                    <button id="openExcelToolBtn" class="secondary-btn">进入工具</button>
+                </div>
+                <div class="tool-card coming-soon">
+                    <div class="tool-card-icon">🧩</div>
+                    <h3>更多工具</h3>
+                    <p>未来会在此加入文本处理、图表生成、AI分析等功能，敬请期待。</p>
+                    <button class="secondary-btn" disabled>敬请期待</button>
+                </div>
+            </div>
         </div>
         
         <!-- 主界面 -->
-        <div class="main-section" id="mainSection">
+        <div class="main-section" id="mainSection" style="display: none;">
+            <button id="backToToolList" class="secondary-btn back-tool-list">← 返回工具列表</button>
             <div class="card">
                 <!-- 数据预览区域 -->
                 <div id="dataPreviewSection" style="display: none;">
@@ -656,6 +779,9 @@
             const closeDataSelectionBtn = document.getElementById('closeDataSelection');
             const cancelDataSelectionBtn = document.getElementById('cancelDataSelection');
             const completeDataSelectionBtn = document.getElementById('completeDataSelection');
+            const backToToolListBtn = document.getElementById('backToToolList');
+            const openExcelToolBtn = document.getElementById('openExcelToolBtn');
+            const homeSection = document.getElementById('homeSection');
             
             // 数据选择窗口分页元素
             const modalPrevPageBtn = document.getElementById('modalPrevPage');
@@ -697,6 +823,17 @@
             let selectedFields = [];
             let lastClickedCheckbox = null;
             let modalCurrentPage = 1;
+
+            // 工具站导航
+            openExcelToolBtn.addEventListener('click', function() {
+                homeSection.style.display = 'none';
+                mainSection.style.display = 'block';
+            });
+            
+            backToToolListBtn.addEventListener('click', function() {
+                mainSection.style.display = 'none';
+                homeSection.style.display = 'block';
+            });
             
             // 文件选择事件
             fileInput.addEventListener('change', function() {
